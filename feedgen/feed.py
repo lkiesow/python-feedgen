@@ -353,11 +353,11 @@ class FeedGenerator(object):
                 day.text = d
         if self.__rss_textInput:
             textInput = xml_elem('textInput', channel)
-            textInput.attrib['title'] = self.__rss_textInput.get('title')
-            textInput.attrib['description'] = \
-                self.__rss_textInput.get('description')
-            textInput.attrib['name'] = self.__rss_textInput.get('name')
-            textInput.attrib['link'] = self.__rss_textInput.get('link')
+            for field in ('title', 'description', 'name', 'link'):
+                value = self.__rss_textInput.get(field)
+                if value is None:
+                    raise TypeError('textInput requires a %s' % field)
+                xml_elem(field, textInput).text = value
         if self.__rss_ttl:
             ttl = xml_elem('ttl', channel)
             ttl.text = str(self.__rss_ttl)
