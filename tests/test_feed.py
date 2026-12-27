@@ -67,9 +67,9 @@ class TestSequenceFunctions(unittest.TestCase):
         self.skipHours = 23
 
         self.textInputTitle = "Text input title"
-        self.textInputDescription = "Text input description"
+        self.textInputDescription = "Search news & archives"
         self.textInputName = "Text input name"
-        self.textInputLink = "Text input link"
+        self.textInputLink = "https://example.org/search?a=1&b=2"
 
         self.ttl = 900
 
@@ -307,6 +307,19 @@ class TestSequenceFunctions(unittest.TestCase):
         rssString = fg.rss_str(pretty=True, xml_declaration=False)
         self.checkRssString(rssString)
 
+    def test_rss_without_text_input(self):
+        fg = FeedGenerator()
+        fg.title(self.title)
+        fg.link(href=self.linkHref)
+        fg.description(self.subtitle)
+        rss = etree.fromstring(fg.rss_str())
+        self.assertIsNone(rss.find('channel/textInput'))
+
+    def test_rss_incomplete_text_input(self):
+        self.fg.textInput(title='Search', description='Find a story', name='q')
+        with self.assertRaises(TypeError):
+            self.fg.rss_str()
+
     def test_loadPodcastExtension(self):
         fg = self.fg
         fg.add_entry()
@@ -383,14 +396,15 @@ class TestSequenceFunctions(unittest.TestCase):
                          self.skipDays)
         self.assertEqual(int(ch.find("skipHours").find("hour").text),
                          self.skipHours)
-        self.assertEqual(ch.find("textInput").get('title'),
-                         self.textInputTitle)
-        self.assertEqual(ch.find("textInput").get('description'),
+        text_input = ch.find('textInput')
+        self.assertIsNotNone(text_input)
+        self.assertFalse(text_input.attrib)
+        self.assertEqual(len(text_input), 4)
+        self.assertEqual(text_input.findtext('title'), self.textInputTitle)
+        self.assertEqual(text_input.findtext('description'),
                          self.textInputDescription)
-        self.assertEqual(ch.find("textInput").get('name'),
-                         self.textInputName)
-        self.assertEqual(ch.find("textInput").get('link'),
-                         self.textInputLink)
+        self.assertEqual(text_input.findtext('name'), self.textInputName)
+        self.assertEqual(text_input.findtext('link'), self.textInputLink)
         self.assertEqual(int(ch.find("ttl").text),
                          self.ttl)
         self.assertEqual(ch.find("webMaster").text,
