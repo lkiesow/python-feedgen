@@ -224,6 +224,54 @@ class TestSequenceFunctions(unittest.TestCase):
                 rss_links[0].text,
                 '%s/%s' % (self.linkHref, 'working-copy-of'.replace('-', '_')))
 
+    def test_atom_requires_author_when_feed_has_no_entries(self):
+        fg = FeedGenerator()
+        fg.id('https://example.com/feed')
+        fg.title('Feed')
+
+        with self.assertRaisesRegex(ValueError, 'must contain an author'):
+            fg.atom_str()
+
+    def test_atom_allows_entry_authors_without_feed_author(self):
+        fg = FeedGenerator()
+        fg.id('https://example.com/feed')
+        fg.title('Feed')
+        entry = fg.add_entry()
+        entry.id('https://example.com/entry')
+        entry.title('Entry')
+        entry.content('Content')
+        entry.author(name='Entry Author')
+
+        self.assertTrue(fg.atom_str())
+
+    def test_atom_requires_author_for_every_entry_without_feed_author(self):
+        fg = FeedGenerator()
+        fg.id('https://example.com/feed')
+        fg.title('Feed')
+        for entry_id in ('https://example.com/1', 'https://example.com/2'):
+            entry = fg.add_entry()
+            entry.id(entry_id)
+            entry.title('Entry')
+            entry.content('Content')
+        fg.entry()[0].author(name='Entry Author')
+
+        with self.assertRaisesRegex(ValueError, 'must contain an author'):
+            fg.atom_str()
+
+    def test_atom_rejects_duplicate_entry_ids(self):
+        fg = FeedGenerator()
+        fg.id('https://example.com/feed')
+        fg.title('Feed')
+        fg.author(name='Feed Author')
+        for _ in range(2):
+            entry = fg.add_entry()
+            entry.id('https://example.com/entry')
+            entry.title('Entry')
+            entry.content('Content')
+
+        with self.assertRaisesRegex(ValueError, 'Duplicate Atom entry id'):
+            fg.atom_str()
+
     def checkAtomString(self, atomString):
 
         feed = etree.fromstring(atomString)
