@@ -12,6 +12,7 @@ class TestExtensionMedia(unittest.TestCase):
         self.fg.load_extension('media')
         self.fg.id('id')
         self.fg.title('title')
+        self.fg.author(name='Feed Author')
         self.fg.link(href='http://example.com', rel='self')
         self.fg.description('description')
 

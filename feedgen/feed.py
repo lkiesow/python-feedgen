@@ -108,6 +108,23 @@ class FeedGenerator(object):
                       ([] if self.__atom_updated else ['updated'])
             missing = ', '.join(missing)
             raise ValueError('Required fields not set (%s)' % missing)
+
+        feed_has_author = any(a.get('name') for a in self.__atom_author or [])
+        if not feed_has_author:
+            if not self.__feed_entries or any(
+                    not any(a.get('name') for a in entry.author() or [])
+                    for entry in self.__feed_entries):
+                raise ValueError('Atom feed must contain an author when any '
+                                 'entry does not')
+
+        entry_ids = set()
+        for entry in self.__feed_entries:
+            entry_id = entry.id()
+            if entry_id and entry_id in entry_ids:
+                raise ValueError('Duplicate Atom entry id: %s' % entry_id)
+            if entry_id:
+                entry_ids.add(entry_id)
+
         id = xml_elem('id', feed)
         id.text = self.__atom_id
         title = xml_elem('title', feed)

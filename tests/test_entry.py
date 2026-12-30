@@ -20,6 +20,7 @@ class TestSequenceFunctions(unittest.TestCase):
 
         fg.id(self.feedId)
         fg.title(self.title)
+        fg.author(name='Feed Author')
         fg.link(href='http://lkiesow.de', rel='alternate')[0]
         fg.description('...')
 
@@ -30,12 +31,12 @@ class TestSequenceFunctions(unittest.TestCase):
 
         # Use also the different name add_item
         fe = fg.add_item()
-        fe.id('http://lernfunk.de/media/654321/1')
+        fe.id('http://lernfunk.de/media/654321/2')
         fe.title('The Second Episode')
         fe.content(u'…')
 
         fe = fg.add_entry()
-        fe.id('http://lernfunk.de/media/654321/1')
+        fe.id('http://lernfunk.de/media/654321/3')
         fe.title('The Third Episode')
         fe.content(u'…')
 
@@ -158,6 +159,7 @@ class TestSequenceFunctions(unittest.TestCase):
         fg = FeedGenerator()
         fg.title('some title')
         fg.id('http://lernfunk.de/media/654322/1')
+        fg.author(name='Feed Author')
         fe = fg.add_entry()
         fe.id('http://lernfunk.de/media/654322/1')
         fe.title('some title')
@@ -170,6 +172,7 @@ class TestSequenceFunctions(unittest.TestCase):
         fg = FeedGenerator()
         fg.title('some title')
         fg.id('http://lernfunk.de/media/654322/1')
+        fg.author(name='Feed Author')
         fe = fg.add_entry()
         fe.id('http://lernfunk.de/media/654322/1')
         fe.title('some title')
